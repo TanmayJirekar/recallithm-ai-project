@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="memory-timeline.html">Memories</a></li>
+      <li><a href="ai-insights.html">AI Insights</a></li>
+      <li><a href="predictions.html">Predictions</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html" class="active">📊 Dashboard</a></li>
+      <li><a href="add-memory.html">➕ Add Memory</a></li>
+      <li><a href="memory-timeline.html">📜 Memory Timeline</a></li>
+      <li><a href="smart-recall.html">🔍 Smart Recall</a></li>
+      <li><a href="ai-insights.html">💡 AI Insights</a></li>
+      <li><a href="emotional-analysis.html">❤️ Emotional Analysis</a></li>
+      <li><a href="predictions.html">🔮 Predictions</a></li>
+    </ul>
+    <div class="sidebar-divider"></div>
+    <ul class="sidebar-menu">
+      <li><a href="profile.html">👤 Profile</a></li>
+      <li><a href="security-settings.html">🔒 Security</a></li>
+      <li><a href="privacy-control.html">👁️ Privacy</a></li>
+      <li><a href="settings.html">⚙️ Settings</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">Welcome Back, <span data-user-name>User</span> 🧠</h1>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-4" style="margin-bottom: 3rem;">
+      <div id="stat-memories" class="stat-card">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Total Memories</div>
+      </div>
+      <div id="stat-insights" class="stat-card">
+        <div class="stat-number">0</div>
+        <div class="stat-label">AI Insights</div>
+      </div>
+      <div id="stat-emotion" class="stat-card">
+        <div class="stat-number">-</div>
+        <div class="stat-label">Top Emotion</div>
+      </div>
+      <div id="stat-wellness" class="stat-card">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Wellness Score</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-2" style="margin-bottom: 3rem;">
+      <div class="card glow-pulse">
+        <h3 class="card-title">Quick Actions</h3>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <button class="btn btn-primary" style="width: 100%;" onclick="window.location.href='add-memory.html'">
+            ➕ Add New Memory
+          </button>
+          <button class="btn btn-secondary" style="width: 100%;" onclick="window.location.href='smart-recall.html'">
+            🔍 Search Memories
+          </button>
+          <button class="btn btn-secondary" style="width: 100%;" onclick="generateInsightsForRecent()">
+            💡 Generate AI Insights
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Latest Activity</h3>
+        <div id="activity-feed" style="display: flex; flex-direction: column; gap: 1rem; max-height: 300px; overflow-y: auto;">
+          <p style="color: var(--text-secondary); text-align: center; padding: 1rem;">No activity yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Memories -->
+    <div style="margin-bottom: 3rem;">
+      <h2 style="color: var(--accent-cyan); margin-bottom: 1.5rem;">Recent Memories</h2>
+      <div id="recent-memories" class="grid grid-2">
+        <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">
+          No memories yet. <a href="add-memory.html" style="color: var(--primary-glow); text-decoration: underline;">Create your first memory</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Recent Insights -->
+    <div>
+      <h2 style="color: var(--accent-cyan); margin-bottom: 1.5rem;">Recent AI Insights</h2>
+      <div id="recent-insights" class="grid grid-2">
+        <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">
+          No insights yet. <a href="add-memory.html" style="color: var(--primary-glow); text-decoration: underline;">Add a memory to get insights</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Loading Dashboard</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function loadDashboard() {
+      const user = authManager.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // Update user display
+      const userNameEl = document.querySelector('[data-user-name]');
+      if (userNameEl) userNameEl.textContent = user.fullName.split(' ')[0];
+
+      // Update stats
+      const memoryCount = memoryManager.getMemoryCount(user.id);
+      const insightCount = aiEngine.getInsights(user.id).length;
+      const topEmotion = memoryManager.getMostFrequentEmotion(user.id);
+      const wellnessScore = aiEngine.performEmotionalAnalysis(user.id)?.wellnessLevel || 0;
+
+      document.getElementById('stat-memories').innerHTML = `
+        <div class="stat-number">${memoryCount}</div>
+        <div class="stat-label">Total Memories</div>
+      `;
+
+      document.getElementById('stat-insights').innerHTML = `
+        <div class="stat-number">${insightCount}</div>
+        <div class="stat-label">AI Insights</div>
+      `;
+
+      document.getElementById('stat-emotion').innerHTML = `
+        <div class="stat-number" style="font-size: 1.5rem;">${topEmotion ? UIManager.getEmotionIcon(topEmotion) : '-'}</div>
+        <div class="stat-label">${topEmotion || 'No data'}</div>
+      `;
+
+      document.getElementById('stat-wellness').innerHTML = `
+        <div class="stat-number">${wellnessScore}%</div>
+        <div class="stat-label">Wellness Score</div>
+      `;
+
+      // Load recent memories
+      const recentMemories = memoryManager.getRecentMemories(6, user.id);
+      const memoriesContainer = document.getElementById('recent-memories');
+
+      if (recentMemories.length === 0) {
+        memoriesContainer.innerHTML = `
+          <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">
+            No memories yet. <a href="add-memory.html" style="color: var(--primary-glow); text-decoration: underline;">Create your first memory</a>
+          </p>
+        `;
+      } else {
+        memoriesContainer.innerHTML = recentMemories.map(m => DataDisplay.renderMemoryCard(m)).join('');
+      }
+
+      // Load recent insights
+      const recentInsights = aiEngine.getInsights(user.id).slice(0, 6);
+      const insightsContainer = document.getElementById('recent-insights');
+
+      if (recentInsights.length === 0) {
+        insightsContainer.innerHTML = `
+          <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">
+            No insights yet. <a href="add-memory.html" style="color: var(--primary-glow); text-decoration: underline;">Add a memory to get insights</a>
+          </p>
+        `;
+      } else {
+        insightsContainer.innerHTML = recentInsights.map(i => DataDisplay.renderInsightCard(i)).join('');
+      }
+
+      // Load activity feed
+      const activities = [];
+      recentMemories.slice(0, 5).forEach(m => {
+        activities.push(`
+          <div style="border-left: 3px solid var(--primary-glow); padding-left: 1rem;">
+            <p style="color: var(--text-white); margin-bottom: 0.25rem; font-weight: 500;">Memory: ${m.title}</p>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">
+              ${UIManager.formatDateTime(m.createdAt)}
+            </p>
+          </div>
+        `);
+      });
+
+      const activityFeed = document.getElementById('activity-feed');
+      if (activities.length === 0) {
+        activityFeed.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 1rem;">No activity yet</p>';
+      } else {
+        activityFeed.innerHTML = activities.join('');
+      }
+    }
+
+    function generateInsightsForRecent() {
+      const user = authManager.getCurrentUser();
+      if (!user) return;
+
+      const recentMemories = memoryManager.getRecentMemories(3, user.id);
+      if (recentMemories.length === 0) {
+        UIManager.showNotification('No memories to generate insights from', 'info');
+        return;
+      }
+
+      let generatedCount = 0;
+      recentMemories.forEach(memory => {
+        if (!memory.aiInsightGenerated) {
+          const result = aiEngine.generateInsight(memory);
+          if (result.success) generatedCount++;
+        }
+      });
+
+      if (generatedCount > 0) {
+        UIManager.showNotification(`Generated ${generatedCount} new insight(s)!`, 'success');
+        UIManager.playSound('success');
+        setTimeout(() => location.reload(), 1000);
+      } else {
+        UIManager.showNotification('All recent memories already have insights', 'info');
+      }
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        UIManager.hideLoader();
+        loadDashboard();
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Recall - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="memory-timeline.html">Memories</a></li>
+      <li><a href="smart-recall.html" class="active">Smart Recall</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="memory-timeline.html">📜 Memory Timeline</a></li>
+      <li><a href="smart-recall.html" class="active">🔍 Smart Recall</a></li>
+      <li><a href="add-memory.html">➕ Add Memory</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">🔍 Smart Recall</h1>
+
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+      Use AI-powered search to find memories by keywords, emotions, or dates.
+    </p>
+
+    <div class="card" style="margin-bottom: 2rem;">
+      <h2 class="card-title" style="margin-bottom: 1rem;">Search & Filter</h2>
+      
+      <div class="form-group">
+        <label class="form-label">Search Keywords</label>
+        <input class="form-input" id="search-query" type="text" placeholder="Search by title, description, or tags..." onkeyup="performSearch()">
+      </div>
+
+      <div class="grid grid-2" style="gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label">Filter by Emotion</label>
+          <select class="form-select" id="emotion-filter" onchange="performSearch()">
+            <option value="">All Emotions</option>
+            <option value="happy">😊 Happy</option>
+            <option value="productive">💪 Productive</option>
+            <option value="creative">🎨 Creative</option>
+            <option value="sad">😢 Sad</option>
+            <option value="anxious">😰 Anxious</option>
+            <option value="calm">🧘 Calm</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Sort By</label>
+          <select class="form-select" id="sort-filter" onchange="performSearch()">
+            <option value="date-newest">Newest First</option>
+            <option value="date-oldest">Oldest First</option>
+            <option value="relevance">Most Relevant</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="results-container" class="grid grid-2">
+      <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">
+        Enter a search query to find memories
+      </p>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Searching</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function performSearch() {
+      const user = authManager.getCurrentUser();
+      if (!user) return;
+
+      const query = document.getElementById('search-query').value;
+      const emotionFilter = document.getElementById('emotion-filter').value;
+      const sortFilter = document.getElementById('sort-filter').value;
+      const container = document.getElementById('results-container');
+
+      let results = [];
+
+      if (query.trim()) {
+        // Smart search using AI
+        results = aiEngine.smartRecall(query, user.id);
+      } else if (emotionFilter) {
+        // Filter by emotion
+        results = memoryManager.getMemoriesByEmotion(emotionFilter, user.id);
+      } else {
+        container.innerHTML = `
+          <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">
+            Enter a search query or select a filter
+          </p>
+        `;
+        return;
+      }
+
+      // Apply sorting
+      if (sortFilter === 'date-newest') {
+        results.sort((a, b) => new Date(b.date) - new Date(a.date));
+      } else if (sortFilter === 'date-oldest') {
+        results.sort((a, b) => new Date(a.date) - new Date(b.date));
+      }
+
+      if (results.length === 0) {
+        container.innerHTML = `
+          <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">
+            No memories found matching your search
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = results.map(m => {
+        // Highlight search term in description if applicable
+        let displayDesc = m.description;
+        if (query && m.description.toLowerCase().includes(query.toLowerCase())) {
+          const regex = new RegExp(`(${query})`, 'gi');
+          displayDesc = m.description.replace(regex, '<mark style="background: rgba(0, 198, 255, 0.3); color: var(--primary-glow);">$1</mark>');
+        }
+
+        return `
+          <div class="card fade-in">
+            <h3 class="card-title">${m.title}</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+              ${displayDesc.substring(0, 150)}...
+            </p>
+            <div style="margin-bottom: 1rem;">
+              <span class="emotion-tag emotion-${m.emotion}">
+                ${UIManager.getEmotionIcon(m.emotion)} ${m.emotion}
+              </span>
+              ${m.relevanceScore ? `<span style="margin-left: 0.5rem; color: var(--primary-glow); font-size: 0.85rem;">Relevance: ${m.relevanceScore}%</span>` : ''}
+            </div>
+            <p style="color: var(--primary-glow); font-size: 0.85rem; margin-bottom: 1rem;">
+              ${UIManager.formatDate(m.date)}
+            </p>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-small btn-secondary" onclick="goToMemory('${m.id}')">View</button>
+              <button class="btn btn-small btn-secondary" onclick="goToEditMemory('${m.id}')">Edit</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      UIManager.hideLoader();
+    });
+  </script>
+</body>
+</html>

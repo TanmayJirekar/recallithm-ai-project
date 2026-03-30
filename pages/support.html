@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="support.html" class="active">Support</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="if(authManager.isLoggedIn()) window.location.href='dashboard.html'; else window.location.href='login.html';">
+        Account
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content full-width" style="margin-top: 70px;">
+    <h1 class="page-title" style="text-align: center; margin-bottom: 3rem;">Support & Help</h1>
+
+    <div style="max-width: 900px; margin: 0 auto;">
+      <!-- FAQ Section -->
+      <div class="card" style="margin-bottom: 2rem;">
+        <h2 class="card-title" style="margin-bottom: 1.5rem;">Frequently Asked Questions</h2>
+
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <div style="border-bottom: 1px solid rgba(0, 198, 255, 0.2); padding-bottom: 1rem;">
+            <h3 style="color: var(--primary-glow); margin-bottom: 0.5rem;">How do I create a memory?</h3>
+            <p style="color: var(--text-secondary);">
+              Navigate to the "Add Memory" section in the dashboard. Fill in the title, description, select your emotional state, and the memory will be automatically saved. You can also add tags and set privacy settings.
+            </p>
+          </div>
+
+          <div style="border-bottom: 1px solid rgba(0, 198, 255, 0.2); padding-bottom: 1rem;">
+            <h3 style="color: var(--primary-glow); margin-bottom: 0.5rem;">Is my data secure?</h3>
+            <p style="color: var(--text-secondary);">
+              Yes! This demo version stores all data locally in your browser's storage. Your memories never leave your device. In production, we use end-to-end encryption for maximum security.
+            </p>
+          </div>
+
+          <div style="border-bottom: 1px solid rgba(0, 198, 255, 0.2); padding-bottom: 1rem;">
+            <h3 style="color: var(--primary-glow); margin-bottom: 0.5rem;">How do AI insights work?</h3>
+            <p style="color: var(--text-secondary);">
+              Our AI analyzes your emotional patterns, memory content, and temporal data. It then generates personalized insights and recommendations based on detected patterns and your emotional trends.
+            </p>
+          </div>
+
+          <div style="border-bottom: 1px solid rgba(0, 198, 255, 0.2); padding-bottom: 1rem;">
+            <h3 style="color: var(--primary-glow); margin-bottom: 0.5rem;">Can I export my memories?</h3>
+            <p style="color: var(--text-secondary);">
+              Yes! You can create backups from the Settings page. These backups contain all your memories and can be restored at any time.
+            </p>
+          </div>
+
+          <div>
+            <h3 style="color: var(--primary-glow); margin-bottom: 0.5rem;">What happens if I lose my password?</h3>
+            <p style="color: var(--text-secondary);">
+              You can use the "Forgot Password" option on the login page to reset your password and regain access to your account.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom: 1rem;">Get in Touch</h2>
+        <p class="card-subtitle" style="margin-bottom: 1.5rem;">Have a question or suggestion? We'd love to hear from you!</p>
+
+        <form id="support-form">
+          <div class="form-group">
+            <label class="form-label">Name</label>
+            <input class="form-input" id="name" type="text" placeholder="Your name" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" id="email" type="email" placeholder="your@email.com" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <select class="form-select" id="subject" required>
+              <option value="">Select a subject</option>
+              <option value="bug">Bug Report</option>
+              <option value="feature">Feature Request</option>
+              <option value="feedback">Feedback</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-textarea" id="message" placeholder="Tell us what's on your mind..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            📧 Send Message
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer style="background: rgba(0, 0, 0, 0.3); padding: 2rem; text-align: center; color: var(--text-secondary); margin-top: 3rem;">
+    <p>&copy; 2024 Recallithm AI. Support is available 24/7 through our online form.</p>
+  </footer>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    const form = document.getElementById('support-form');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const subject = document.getElementById('subject').value;
+      const message = document.getElementById('message').value;
+
+      // Simulate sending message
+      UIManager.showNotification('Thank you! We received your message. We\'ll get back to you soon!', 'success');
+      UIManager.playSound('success');
+
+      form.reset();
+    });
+  </script>
+</body>
+</html>

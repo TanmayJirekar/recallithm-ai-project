@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emotional Analysis - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="emotional-analysis.html" class="active">Analysis</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="emotional-analysis.html" class="active">❤️ Emotional Analysis</a></li>
+      <li><a href="smart-recall.html">🔍 Smart Recall</a></li>
+      <li><a href="predictions.html">🔮 Predictions</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">❤️ Emotional Analysis</h1>
+
+    <div id="analysis-container">
+      <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">Loading analysis...</p>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Analyzing Emotions</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function loadAnalysis() {
+      const user = authManager.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const analysis = aiEngine.performEmotionalAnalysis(user.id);
+      const container = document.getElementById('analysis-container');
+
+      if (!analysis) {
+        container.innerHTML = `
+          <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">
+            No data available. <a href="add-memory.html" style="color: var(--primary-glow); text-decoration: underline;">Create memories</a> to analyze emotions.
+          </p>
+        `;
+        return;
+      }
+
+      const emotions = Object.entries(analysis.emotionDistribution).sort((a, b) => b[1] - a[1]);
+      const maxCount = Math.max(...emotions.map(e => e[1]));
+
+      container.innerHTML = `
+        <!-- Stats Row -->
+        <div class="grid grid-4" style="margin-bottom: 2rem;">
+          <div class="stat-card">
+            <div class="stat-number">${analysis.totalMemories}</div>
+            <div class="stat-label">Total Memories</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">${analysis.averageEmotionalScore}%</div>
+            <div class="stat-label">Average Score</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" style="font-size: 2rem;">${UIManager.getEmotionIcon(analysis.mostFrequentEmotion)}</div>
+            <div class="stat-label">Top Emotion</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">${analysis.wellnessLevel}%</div>
+            <div class="stat-label">Wellness Level</div>
+          </div>
+        </div>
+
+        <!-- Emotion Distribution -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <h2 class="card-title" style="margin-bottom: 1.5rem;">Emotion Distribution</h2>
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            ${emotions.map(([emotion, count]) => `
+              <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <div>
+                    <span class="emotion-tag emotion-${emotion}">
+                      ${UIManager.getEmotionIcon(emotion)} ${emotion}
+                    </span>
+                  </div>
+                  <span style="color: var(--text-secondary); font-weight: 600;">
+                    ${count} (${analysis.emotionPercentages[emotion]}%)
+                  </span>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.05); border-radius: 8px; height: 12px; overflow: hidden;">
+                  <div style="background: linear-gradient(90deg, ${UIManager.getEmotionColor(emotion)}, ${UIManager.getEmotionColor(emotion)}); width: ${(count / maxCount) * 100}%; height: 100%; border-radius: 8px;"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom: 1.5rem;">Recommendations</h2>
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            ${analysis.recommendations.map((rec, i) => `
+              <div style="display: flex; gap: 1rem; padding: 1rem; background: rgba(0, 198, 255, 0.05); border-radius: 8px; border-left: 4px solid var(--primary-glow);">
+                <span style="color: var(--primary-glow); font-weight: 700; min-width: 24px;">
+                  ${i + 1}.
+                </span>
+                <p style="color: var(--text-secondary);">${rec}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        UIManager.hideLoader();
+        loadAnalysis();
+      }, 500);
+    });
+  </script>
+</body>
+</html>

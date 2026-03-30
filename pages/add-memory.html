@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Memory - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="memory-timeline.html">Memories</a></li>
+      <li><a href="ai-insights.html">AI Insights</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="add-memory.html" class="active">➕ Add Memory</a></li>
+      <li><a href="memory-timeline.html">📜 Memory Timeline</a></li>
+      <li><a href="smart-recall.html">🔍 Smart Recall</a></li>
+      <li><a href="ai-insights.html">💡 AI Insights</a></li>
+    </ul>
+    <div class="sidebar-divider"></div>
+    <ul class="sidebar-menu">
+      <li><a href="profile.html">👤 Profile</a></li>
+      <li><a href="settings.html">⚙️ Settings</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">📝 Capture Your Memory</h1>
+
+    <div style="max-width: 800px;">
+      <div class="card">
+        <h2 class="card-title">Create New Memory</h2>
+        <p class="card-subtitle">Preserve your moment and let AI unlock insights</p>
+
+        <div id="success-message" style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--emotion-happy); color: var(--emotion-happy); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: none;"></div>
+
+        <form id="add-memory-form">
+          <div class="form-group">
+            <label class="form-label">Memory Title *</label>
+            <input class="form-input" id="title" type="text" placeholder="e.g., Amazing coffee with friends" required>
+            <div id="error-title" class="form-error"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description *</label>
+            <textarea class="form-textarea" id="description" placeholder="Describe this memory in detail..." required></textarea>
+            <div id="error-description" class="form-error"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">How are you feeling?</label>
+            <select class="form-select" id="emotion">
+              <option value="happy">😊 Happy</option>
+              <option value="productive">💪 Productive</option>
+              <option value="creative">🎨 Creative</option>
+              <option value="excited">🎉 Excited</option>
+              <option value="calm">🧘 Calm</option>
+              <option value="neutral">😐 Neutral</option>
+              <option value="tired">😴 Tired</option>
+              <option value="anxious">😰 Anxious</option>
+              <option value="sad">😢 Sad</option>
+              <option value="angry">😠 Angry</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input class="form-input" id="date" type="date">
+          </div>
+
+          <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="isPrivate" checked style="width: 18px; height: 18px; cursor: pointer;">
+              <span style="color: var(--text-white);">Keep this memory private 🔒</span>
+            </label>
+          </div>
+
+          <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+              💾 Save Memory
+            </button>
+            <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="window.location.href='memory-timeline.html'">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Saving Memory</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    // Set today's date as default
+    document.getElementById('date').valueAsDate = new Date();
+
+    const form = document.getElementById('add-memory-form');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById('title').value;
+      const description = document.getElementById('description').value;
+      const emotion = document.getElementById('emotion').value;
+      const date = document.getElementById('date').value;
+      const isPrivate = document.getElementById('isPrivate').checked;
+
+      // Clear errors
+      document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+
+      // Add memory
+      const result = memoryManager.addMemory(title, description, emotion, date, isPrivate);
+
+      if (result.success) {
+        // Generate insight automatically
+        const insightResult = aiEngine.generateInsight(result.memory);
+
+        UIManager.showNotification('Memory saved successfully! 🎉', 'success');
+        UIManager.playSound('success');
+
+        if (insightResult.success) {
+          UIManager.showNotification('AI insight generated!', 'success');
+        }
+
+        setTimeout(() => {
+          window.location.href = 'memory-timeline.html';
+        }, 1500);
+      } else {
+        if (result.message.includes('title')) {
+          FormValidator.displayError('error-title', result.message);
+        } else if (result.message.includes('description')) {
+          FormValidator.displayError('error-description', result.message);
+        }
+        UIManager.playSound('error');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Settings - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="security-settings.html" class="active">Security</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="profile.html">👤 Profile</a></li>
+      <li><a href="security-settings.html" class="active">🔒 Security</a></li>
+      <li><a href="privacy-control.html">👁️ Privacy</a></li>
+      <li><a href="settings.html">⚙️ Settings</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">🔒 Security Settings</h1>
+
+    <div style="max-width: 800px;">
+      <!-- Change Password -->
+      <div class="card" style="margin-bottom: 2rem;">
+        <h2 class="card-title" style="margin-bottom: 1.5rem;">Change Password</h2>
+        
+        <div id="success-message" style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--emotion-happy); color: var(--emotion-happy); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: none;"></div>
+        <div id="error-message" style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--emotion-anxious); color: var(--emotion-anxious); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: none;"></div>
+
+        <form id="change-password-form">
+          <div class="form-group">
+            <label class="form-label">Current Password</label>
+            <input class="form-input" id="oldPassword" type="password" placeholder="••••••••" required>
+            <div id="error-oldPassword" class="form-error"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">New Password</label>
+            <input class="form-input" id="newPassword" type="password" placeholder="••••••••" required>
+            <div id="error-newPassword" class="form-error"></div>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem;">At least 6 characters</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Confirm New Password</label>
+            <input class="form-input" id="confirmPassword" type="password" placeholder="••••••••" required>
+            <div id="error-confirmPassword" class="form-error"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            🔐 Update Password
+          </button>
+        </form>
+      </div>
+
+      <!-- Security Info -->
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom: 1rem;">Security Information</h2>
+        <div style="color: var(--text-secondary); line-height: 1.8;">
+          <p><strong style="color: var(--text-white);">Last Password Change:</strong> <span id="last-change">Not recorded</span></p>
+          <p><strong style="color: var(--text-white);">Account Created:</strong> <span id="created-date">-</span></p>
+          <p style="margin-top: 1rem;">
+            <strong style="color: var(--primary-glow);">🛡️ Security Tips:</strong>
+          </p>
+          <ul style="list-style-position: inside; margin-top: 0.5rem;">
+            <li>Use a strong, unique password</li>
+            <li>Change your password regularly</li>
+            <li>Keep your login credentials private</li>
+            <li>All data is encrypted and stored locally</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Updating Password</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function loadSecurityInfo() {
+      const user = authManager.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      document.getElementById('created-date').textContent = UIManager.formatDate(user.createdAt);
+      document.getElementById('last-change').textContent = user.security?.passwordChangedAt ? UIManager.formatDate(user.security.passwordChangedAt) : 'Never';
+    }
+
+    const form = document.getElementById('change-password-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const oldPassword = document.getElementById('oldPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+      document.getElementById('error-message').style.display = 'none';
+      document.getElementById('success-message').style.display = 'none';
+
+      const result = authManager.changePassword(oldPassword, newPassword, confirmPassword);
+
+      if (result.success) {
+        document.getElementById('success-message').textContent = result.message;
+        document.getElementById('success-message').style.display = 'block';
+        
+        UIManager.showNotification(result.message, 'success');
+        UIManager.playSound('success');
+
+        form.reset();
+        setTimeout(() => {
+          document.getElementById('success-message').style.display = 'none';
+        }, 3000);
+      } else {
+        document.getElementById('error-message').textContent = result.message;
+        document.getElementById('error-message').style.display = 'block';
+        UIManager.playSound('error');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSecurityInfo();
+    });
+  </script>
+</body>
+</html>

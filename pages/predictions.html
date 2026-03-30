@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predictions - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="memory-timeline.html">Memories</a></li>
+      <li><a href="predictions.html" class="active">Predictions</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="predictions.html" class="active">🔮 Predictions</a></li>
+      <li><a href="emotional-analysis.html">❤️ Emotional Analysis</a></li>
+      <li><a href="smart-recall.html">🔍 Smart Recall</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">🔮 AI Predictions</h1>
+
+    <p style="color: var(--text-secondary); margin-bottom: 2rem; max-width: 800px;">
+      Recallithm AI analyzes your recent memories to generate predictions about your productivity, emotional wellbeing, and future states.
+    </p>
+
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+      <button class="btn btn-primary" onclick="generateNewPredictions()">
+        🔄 Generate New Predictions
+      </button>
+    </div>
+
+    <div id="predictions-container" class="grid grid-2">
+      <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">Loading predictions...</p>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Generating Predictions</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function loadPredictions() {
+      const user = authManager.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // Generate predictions on first load
+      const result = aiEngine.generatePredictions();
+      const container = document.getElementById('predictions-container');
+
+      if (!result.success) {
+        container.innerHTML = `
+          <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">
+            ${result.message}. <a href="add-memory.html" style="color: var(--primary-glow); text-decoration: underline;">Add more memories</a> to get predictions.
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = result.predictions.map(pred => `
+        <div class="card fade-in" style="border-top: 4px solid ${pred.color}; position: relative; overflow: hidden;">
+          <div style="position: absolute; top: 1rem; right: 1rem; font-size: 2.5rem; opacity: 0.1;">
+            ${pred.icon}
+          </div>
+          <h3 class="card-title" style="color: ${pred.color}; margin-bottom: 0.5rem;">
+            ${pred.title}
+          </h3>
+          <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div style="flex: 1;">
+              <p style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.9rem;">
+                Confidence Level
+              </p>
+              <div style="background: rgba(255, 255, 255, 0.05); border-radius: 8px; height: 8px; overflow: hidden;">
+                <div style="background: linear-gradient(90deg, ${pred.color}, ${pred.color}); width: ${pred.confidence}%; height: 100%; border-radius: 8px;"></div>
+              </div>
+            </div>
+            <div style="font-weight: 700; color: ${pred.color}; font-size: 1.2rem;">
+              ${pred.confidence}%
+            </div>
+          </div>
+          <p style="color: var(--text-secondary); line-height: 1.6;">
+            ${pred.description}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    function generateNewPredictions() {
+      UIManager.showLoader('Analyzing your data...');
+      
+      setTimeout(() => {
+        UIManager.hideLoader();
+        UIManager.showNotification('Predictions refreshed!', 'success');
+        UIManager.playSound('success');
+        loadPredictions();
+      }, 1500);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        UIManager.hideLoader();
+        loadPredictions();
+      }, 500);
+    });
+  </script>
+</body>
+</html>

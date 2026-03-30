@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="settings.html" class="active">Settings</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="profile.html">👤 Profile</a></li>
+      <li><a href="security-settings.html">🔒 Security</a></li>
+      <li><a href="privacy-control.html">👁️ Privacy</a></li>
+      <li><a href="settings.html" class="active">⚙️ Settings</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">⚙️ Settings</h1>
+
+    <div style="max-width: 800px;">
+      <!-- Preferences -->
+      <div class="card" style="margin-bottom: 2rem;">
+        <h2 class="card-title" style="margin-bottom: 1.5rem;">Preferences</h2>
+
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+            <input type="checkbox" id="privateByDefault" checked style="width: 18px; height: 18px; cursor: pointer;">
+            <span style="color: var(--text-white);">Make memories private by default</span>
+          </label>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem;">New memories will be private unless you change this setting</p>
+        </div>
+
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+            <input type="checkbox" id="emailNotifications" checked style="width: 18px; height: 18px; cursor: pointer;">
+            <span style="color: var(--text-white);">Enable email notifications</span>
+          </label>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem;">Receive updates about your insights and predictions</p>
+        </div>
+
+        <button class="btn btn-primary" onclick="savePreferences()" style="width: 100%; margin-top: 1rem;">
+          💾 Save Preferences
+        </button>
+      </div>
+
+      <!-- Data Management -->
+      <div class="card" style="margin-bottom: 2rem;">
+        <h2 class="card-title" style="margin-bottom: 1.5rem;">Data Management</h2>
+
+        <div class="form-group">
+          <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem;" onclick="backupData()">
+            💾 Create Backup
+          </button>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Download all your memories and data</p>
+        </div>
+
+        <div class="form-group">
+          <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem;" onclick="viewBackups()">
+            📋 View Backups
+          </button>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Manage and restore from previous backups</p>
+        </div>
+
+        <div class="form-group">
+          <button class="btn btn-danger" style="width: 100%; margin-bottom: 0.5rem;" onclick="deleteAllData()">
+            🗑️ Delete All Data
+          </button>
+          <p style="color: var(--emotion-anxious); font-size: 0.85rem;"><strong>Warning:</strong> This action cannot be undone. All memories will be permanently deleted.</p>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom: 1rem;">About Recallithm AI</h2>
+        <div style="color: var(--text-secondary); line-height: 1.8;">
+          <p><strong style="color: var(--text-white);">Version:</strong> 1.0.0</p>
+          <p><strong style="color: var(--text-white);">Technology:</strong> AI-powered Memory Management System</p>
+          <p><strong style="color: var(--text-white);">Data Storage:</strong> Stored locally in your browser</p>
+          <p style="margin-top: 1rem;">Your memories are precious. Recallithm AI uses advanced AI algorithms to help you understand your emotional patterns and predict future states.</p>
+        </div>
+        <button class="btn btn-secondary" style="width: 100%; margin-top: 1rem;" onclick="window.location.href='about.html'">
+          📖 Learn More
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Processing</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function savePreferences() {
+      const privateByDefault = document.getElementById('privateByDefault').checked;
+      const emailNotifications = document.getElementById('emailNotifications').checked;
+
+      const result = authManager.updateSecuritySettings({
+        privateByDefault,
+        emailNotifications
+      });
+
+      if (result.success) {
+        UIManager.showNotification(result.message, 'success');
+        UIManager.playSound('success');
+      }
+    }
+
+    function backupData() {
+      const result = memoryManager.backupMemories();
+      if (result.success) {
+        UIManager.showNotification(result.message, 'success');
+        UIManager.playSound('success');
+      }
+    }
+
+    function viewBackups() {
+      const backups = memoryManager.getBackups();
+      if (backups.length === 0) {
+        UIManager.showNotification('No backups found', 'info');
+        return;
+      }
+
+      let backupList = '<ul style="list-style: none; padding: 0;">';
+      backups.forEach(backup => {
+        backupList += `
+          <li style="padding: 0.75rem 0; border-bottom: 1px solid rgba(0, 198, 255, 0.2);">
+            <div>${UIManager.formatDateTime(backup.timestamp)}</div>
+            <button class="btn btn-small btn-secondary" onclick="restoreBackup('${backup.key}')" style="margin-top: 0.5rem;">Restore</button>
+          </li>
+        `;
+      });
+      backupList += '</ul>';
+
+      alert('Available Backups:\n\n' + backups.map(b => UIManager.formatDateTime(b.timestamp)).join('\n\n'));
+    }
+
+    function restoreBackup(backupKey) {
+      if (!confirm('Are you sure you want to restore this backup? Current data will be replaced.')) return;
+
+      const result = memoryManager.restoreFromBackup(backupKey);
+      if (result.success) {
+        UIManager.showNotification(result.message, 'success');
+        UIManager.playSound('success');
+        setTimeout(() => location.reload(), 1000);
+      }
+    }
+
+    function deleteAllData() {
+      if (!confirm('⚠️ WARNING: This will delete ALL your memories. This cannot be undone. Type "DELETE" to confirm.')) return;
+
+      const confirmation = prompt('Type DELETE to confirm permanent deletion:');
+      if (confirmation === 'DELETE') {
+        localStorage.removeItem('recallithm_memories');
+        UIManager.showNotification('All data has been deleted', 'success');
+        UIManager.playSound('success');
+        setTimeout(() => location.reload(), 1000);
+      } else {
+        UIManager.showNotification('Deletion cancelled', 'info');
+      }
+    }
+  </script>
+</body>
+</html>

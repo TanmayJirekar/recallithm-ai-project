@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="notifications.html" class="active">Notifications</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="notifications.html" class="active">🔔 Notifications</a></li>
+      <li><a href="settings.html">⚙️ Settings</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">🔔 Notifications</h1>
+
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+      <button class="btn btn-secondary" onclick="markAllAsRead()">
+        ✓ Mark All as Read
+      </button>
+      <button class="btn btn-secondary" onclick="clearNotifications()">
+        🗑️ Clear All
+      </button>
+    </div>
+
+    <div id="notifications-container" class="grid grid-1">
+      <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">Loading notifications...</p>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Loading Notifications</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function loadNotifications() {
+      const user = authManager.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // Generate sample notifications based on user data
+      const notifications = generateNotifications(user);
+      const container = document.getElementById('notifications-container');
+
+      if (notifications.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align: center; grid-column: 1/-1;">
+            <p style="color: var(--text-secondary); padding: 2rem;">
+              No notifications yet. When you create memories and get insights, they'll appear here!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = notifications.map(notif => `
+        <div class="card ${notif.read ? '' : 'glow-pulse'}" style="border-left: 4px solid ${getNotificationColor(notif.type)};">
+          <div style="display: flex; justify-content: space-between; align-items: start; gap: 1rem;">
+            <div style="flex: 1;">
+              <h3 class="card-title" style="color: ${getNotificationColor(notif.type)}; margin-bottom: 0.5rem;">
+                ${notif.icon} ${notif.title}
+              </h3>
+              <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                ${notif.message}
+              </p>
+              <p style="color: var(--primary-glow); font-size: 0.85rem;">
+                ${UIManager.formatDateTime(notif.timestamp)}
+              </p>
+            </div>
+            ${!notif.read ? '<span class="badge" style="background: var(--emotion-happy); border-color: var(--emotion-happy);">New</span>' : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function generateNotifications(user) {
+      const notifications = [];
+      const memoryCount = memoryManager.getMemoryCount(user.id);
+      const insightCount = aiEngine.getInsights(user.id).length;
+      const now = new Date();
+
+      // Memory notifications
+      if (memoryCount > 0) {
+        notifications.push({
+          id: 'notif_1',
+          type: 'memory',
+          icon: '📝',
+          title: 'Memory Captured',
+          message: `You have ${memoryCount} memory or memories recorded.`,
+          timestamp: new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString(),
+          read: false
+        });
+      }
+
+      // Insight notifications
+      if (insightCount > 0) {
+        notifications.push({
+          id: 'notif_2',
+          type: 'insight',
+          icon: '💡',
+          title: 'New AI Insight',
+          message: `You have ${insightCount} AI insight(s) generated based on your memories.`,
+          timestamp: new Date(now.getTime() - 4 * 60 * 60 * 1000).toISOString(),
+          read: false
+        });
+      }
+
+      // Prediction notification
+      if (memoryCount >= 3) {
+        notifications.push({
+          id: 'notif_3',
+          type: 'prediction',
+          icon: '🔮',
+          title: 'Prediction Available',
+          message: 'Based on your recent memories, new predictions are available.',
+          timestamp: new Date(now.getTime() - 6 * 60 * 60 * 1000).toISOString(),
+          read: true
+        });
+      }
+
+      // Welcome notification
+      notifications.push({
+        id: 'notif_4',
+        type: 'system',
+        icon: '🎉',
+        title: 'Welcome to Recallithm AI',
+        message: 'Your second brain is ready! Start capturing memories and discovering insights.',
+        timestamp: new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+        read: true
+      });
+
+      return notifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    }
+
+    function getNotificationColor(type) {
+      const colors = {
+        memory: '#00C6FF',
+        insight: '#F59E0B',
+        prediction: '#A855F7',
+        system: '#10B981'
+      };
+      return colors[type] || '#00C6FF';
+    }
+
+    function markAllAsRead() {
+      UIManager.showNotification('All notifications marked as read', 'success');
+      UIManager.playSound('success');
+    }
+
+    function clearNotifications() {
+      if (confirm('Clear all notifications?')) {
+        UIManager.showNotification('Notifications cleared', 'success');
+        UIManager.playSound('success');
+        setTimeout(() => location.reload(), 1000);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        UIManager.hideLoader();
+        loadNotifications();
+      }, 500);
+    });
+  </script>
+</body>
+</html>

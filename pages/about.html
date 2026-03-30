@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="about.html" class="active">About</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="if(authManager.isLoggedIn()) window.location.href='dashboard.html'; else window.location.href='login.html';">
+        Account
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content full-width" style="margin-top: 70px;">
+    <h1 class="page-title" style="text-align: center; margin-bottom: 3rem;">About Recallithm AI</h1>
+
+    <div style="max-width: 1000px; margin: 0 auto;">
+      <!-- Hero Section -->
+      <div class="card" style="text-align: center; margin-bottom: 3rem;">
+        <h2 class="card-title" style="margin-bottom: 1rem;">Your Intelligent Second Brain</h2>
+        <p class="card-subtitle" style="max-width: 600px; margin: 0 auto;">
+          Recallithm AI is a pioneering platform that merges human memory with artificial intelligence to create an unprecedented second brain experience.
+        </p>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="grid grid-3" style="margin-bottom: 3rem; gap: 2rem;">
+        <div class="card">
+          <h3 style="color: var(--primary-glow); margin-bottom: 1rem;">🧠 Memory Capture</h3>
+          <p style="color: var(--text-secondary); line-height: 1.6;">
+            Effortlessly capture your experiences with rich descriptions, emotional context, and detailed metadata for perfect recall.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="color: var(--accent-cyan); margin-bottom: 1rem;">🤖 AI Analysis</h3>
+          <p style="color: var(--text-secondary); line-height: 1.6;">
+            Advanced AI algorithms analyze your emotional patterns, identify trends, and provide actionable insights for personal growth.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="color: var(--emotion-productive); margin-bottom: 1rem;">🔮 Predictions</h3>
+          <p style="color: var(--text-secondary); line-height: 1.6;">
+            Leverage machine learning to predict your future emotional and productivity states, enabling proactive life management.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mission Section -->
+      <div class="card" style="margin-bottom: 3rem; background: rgba(0, 198, 255, 0.05); border-left: 4px solid var(--primary-glow);">
+        <h2 class="card-title" style="color: var(--primary-glow);">Our Mission</h2>
+        <p style="color: var(--text-secondary); line-height: 1.8; font-size: 1.05rem;">
+          At Recallithm AI, we believe that everyone deserves a powerful tool to understand themselves better. Our mission is to empower individuals with an intelligent companion that helps them remember, reflect, and grow. By combining advanced AI with intuitive design, we're building the second brain that humanity has always needed.
+        </p>
+      </div>
+
+      <!-- Technology Stack -->
+      <div class="card" style="margin-bottom: 3rem;">
+        <h2 class="card-title" style="margin-bottom: 1.5rem;">Technology Stack</h2>
+        <div class="grid grid-2" style="gap: 1rem;">
+          <div>
+            <p style="color: var(--primary-glow); font-weight: 600; margin-bottom: 0.5rem;">Frontend</p>
+            <p style="color: var(--text-secondary);">HTML5, CSS3, Vanilla JavaScript</p>
+          </div>
+          <div>
+            <p style="color: var(--primary-glow); font-weight: 600; margin-bottom: 0.5rem;">Storage</p>
+            <p style="color: var(--text-secondary);">Local Storage (Browser)</p>
+          </div>
+          <div>
+            <p style="color: var(--primary-glow); font-weight: 600; margin-bottom: 0.5rem;">UI/UX</p>
+            <p style="color: var(--text-secondary);">Glassmorphism Design System</p>
+          </div>
+          <div>
+            <p style="color: var(--primary-glow); font-weight: 600; margin-bottom: 0.5rem;">AI Engine</p>
+            <p style="color: var(--text-secondary);">Pattern Recognition & Analysis</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team & Support -->
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom: 1.5rem;">Support & Feedback</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+          We're constantly improving Recallithm AI based on user feedback. If you have suggestions, encounter any issues, or want to share your experience, please reach out to us.
+        </p>
+        <button class="btn btn-primary" onclick="window.location.href='support.html'" style="width: 100%;">
+          📧 Contact Support
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer style="background: rgba(0, 0, 0, 0.3); padding: 2rem; text-align: center; color: var(--text-secondary); margin-top: 3rem;">
+    <p>&copy; 2024 Recallithm AI. All rights reserved. Your memories, your privacy, your control.</p>
+  </footer>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

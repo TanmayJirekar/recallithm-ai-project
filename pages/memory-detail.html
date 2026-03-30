@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Detail - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="memory-timeline.html">Memories</a></li>
+      <li><a href="ai-insights.html">AI Insights</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="add-memory.html">➕ Add Memory</a></li>
+      <li><a href="memory-timeline.html">📜 Memory Timeline</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <button class="btn btn-secondary btn-small" onclick="window.history.back()" style="margin-bottom: 1.5rem;">
+      ← Back
+    </button>
+
+    <div id="memory-content" style="max-width: 900px;">
+      <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">Loading memory...</p>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Loading Memory</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function loadMemory() {
+      const user = authManager.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const memoryId = sessionStorage.getItem('selected-memory-id');
+      if (!memoryId) {
+        window.location.href = 'memory-timeline.html';
+        return;
+      }
+
+      const memory = memoryManager.getMemoryById(memoryId);
+      if (!memory || memory.userId !== user.id) {
+        UIManager.showNotification('Memory not found', 'error');
+        setTimeout(() => window.location.href = 'memory-timeline.html', 1000);
+        return;
+      }
+
+      const insights = aiEngine.getMemoryInsights(memoryId);
+      const container = document.getElementById('memory-content');
+
+      container.innerHTML = `
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
+            <div style="flex: 1;">
+              <h1 class="page-title">${memory.title}</h1>
+              <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                <span class="emotion-tag emotion-${memory.emotion}">
+                  ${UIManager.getEmotionIcon(memory.emotion)} ${memory.emotion}
+                </span>
+                ${memory.isPrivate ? '<span class="badge">🔒 Private</span>' : ''}
+              </div>
+              <p style="color: var(--primary-glow); font-size: 0.9rem;">
+                📅 ${UIManager.formatDate(memory.date)} | 🕐 ${UIManager.formatTime(memory.createdAt)}
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-direction: column;">
+              <button class="btn btn-small btn-secondary" onclick="goToEditMemory('${memory.id}')">Edit</button>
+              <button class="btn btn-small btn-danger" onclick="deleteMemoryConfirm('${memory.id}')">Delete</button>
+            </div>
+          </div>
+
+          <div style="background: rgba(0, 198, 255, 0.05); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; border-left: 4px solid var(--primary-glow);">
+            <p style="line-height: 1.8; color: var(--text-white); white-space: pre-wrap;">
+              ${memory.description}
+            </p>
+          </div>
+
+          ${memory.tags.length > 0 ? `
+            <div style="margin-bottom: 2rem;">
+              <h3 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">Tags</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                ${memory.tags.map(tag => `<span class="badge">${tag}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        ${insights.length > 0 ? `
+          <div style="margin-top: 2rem;">
+            <h2 style="color: var(--accent-cyan); margin-bottom: 1.5rem;">AI Insights</h2>
+            <div class="grid grid-2">
+              ${insights.map(insight => DataDisplay.renderInsightCard(insight)).join('')}
+            </div>
+          </div>
+        ` : `
+          <div class="card" style="margin-top: 2rem;">
+            <button class="btn btn-primary" onclick="generateInsight('${memory.id}')" style="width: 100%;">
+              💡 Generate AI Insight
+            </button>
+          </div>
+        `}
+      `;
+    }
+
+    function generateInsight(memoryId) {
+      const memory = memoryManager.getMemoryById(memoryId);
+      if (!memory) return;
+
+      const result = aiEngine.generateInsight(memory);
+      if (result.success) {
+        UIManager.showNotification('Insight generated!', 'success');
+        UIManager.playSound('success');
+        setTimeout(() => location.reload(), 1000);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        UIManager.hideLoader();
+        loadMemory();
+      }, 500);
+    });
+  </script>
+</body>
+</html>

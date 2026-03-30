@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Memory - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="memory-timeline.html">Memories</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="add-memory.html">➕ Add Memory</a></li>
+      <li><a href="memory-timeline.html">📜 Memory Timeline</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">✏️ Edit Memory</h1>
+
+    <div style="max-width: 800px;">
+      <div class="card">
+        <h2 class="card-title">Update Your Memory</h2>
+        <p class="card-subtitle">Make changes and save your updates</p>
+
+        <div id="success-message" style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--emotion-happy); color: var(--emotion-happy); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: none;"></div>
+        <div id="error-message" style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--emotion-anxious); color: var(--emotion-anxious); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: none;"></div>
+
+        <form id="edit-memory-form">
+          <div class="form-group">
+            <label class="form-label">Memory Title *</label>
+            <input class="form-input" id="title" type="text" required>
+            <div id="error-title" class="form-error"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description *</label>
+            <textarea class="form-textarea" id="description" required></textarea>
+            <div id="error-description" class="form-error"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">How are you feeling?</label>
+            <select class="form-select" id="emotion">
+              <option value="happy">😊 Happy</option>
+              <option value="productive">💪 Productive</option>
+              <option value="creative">🎨 Creative</option>
+              <option value="excited">🎉 Excited</option>
+              <option value="calm">🧘 Calm</option>
+              <option value="neutral">😐 Neutral</option>
+              <option value="tired">😴 Tired</option>
+              <option value="anxious">😰 Anxious</option>
+              <option value="sad">😢 Sad</option>
+              <option value="angry">😠 Angry</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input class="form-input" id="date" type="date">
+          </div>
+
+          <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="isPrivate" style="width: 18px; height: 18px; cursor: pointer;">
+              <span style="color: var(--text-white);">Keep this memory private 🔒</span>
+            </label>
+          </div>
+
+          <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+              ✓ Save Changes
+            </button>
+            <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="window.history.back()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Saving Memory</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    let currentMemoryId = null;
+
+    function loadMemory() {
+      const user = authManager.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      currentMemoryId = sessionStorage.getItem('selected-memory-id');
+      if (!currentMemoryId) {
+        window.location.href = 'memory-timeline.html';
+        return;
+      }
+
+      const memory = memoryManager.getMemoryById(currentMemoryId);
+      if (!memory || memory.userId !== user.id) {
+        window.location.href = 'memory-timeline.html';
+        return;
+      }
+
+      // Populate form
+      document.getElementById('title').value = memory.title;
+      document.getElementById('description').value = memory.description;
+      document.getElementById('emotion').value = memory.emotion;
+      document.getElementById('date').value = memory.date;
+      document.getElementById('isPrivate').checked = memory.isPrivate;
+    }
+
+    const form = document.getElementById('edit-memory-form');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById('title').value;
+      const description = document.getElementById('description').value;
+      const emotion = document.getElementById('emotion').value;
+      const date = document.getElementById('date').value;
+      const isPrivate = document.getElementById('isPrivate').checked;
+
+      // Clear errors
+      document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+      document.getElementById('error-message').style.display = 'none';
+
+      // Update memory
+      const result = memoryManager.updateMemory(currentMemoryId, title, description, emotion, date, isPrivate);
+
+      if (result.success) {
+        UIManager.showNotification('Memory updated successfully!', 'success');
+        UIManager.playSound('success');
+
+        setTimeout(() => {
+          goToMemory(currentMemoryId);
+        }, 1000);
+      } else {
+        const errorEl = document.getElementById('error-message');
+        errorEl.textContent = result.message;
+        errorEl.style.display = 'block';
+        UIManager.playSound('error');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      UIManager.hideLoader();
+      loadMemory();
+    });
+  </script>
+</body>
+</html>

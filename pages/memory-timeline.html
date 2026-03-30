@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Timeline - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="memory-timeline.html" class="active">Memories</a></li>
+      <li><a href="ai-insights.html">AI Insights</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="add-memory.html">➕ Add Memory</a></li>
+      <li><a href="memory-timeline.html" class="active">📜 Memory Timeline</a></li>
+      <li><a href="smart-recall.html">🔍 Smart Recall</a></li>
+      <li><a href="ai-insights.html">💡 AI Insights</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">📜 Memory Timeline</h1>
+
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+      <button class="btn btn-primary" onclick="window.location.href='add-memory.html'">
+        ➕ Add New Memory
+      </button>
+      <button class="btn btn-secondary" onclick="window.location.href='smart-recall.html'">
+        🔍 Search Memories
+      </button>
+    </div>
+
+    <div id="timeline-container" class="timeline">
+      <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">Loading memories...</p>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Loading Timeline</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function loadTimeline() {
+      const user = authManager.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const memories = memoryManager.getMemoriesSortedByDate(user.id);
+      const container = document.getElementById('timeline-container');
+
+      if (memories.length === 0) {
+        container.innerHTML = `
+          <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">
+            No memories yet. <a href="add-memory.html" style="color: var(--primary-glow); text-decoration: underline;">Create your first memory</a>
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = memories.map(memory => `
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">${UIManager.formatDate(memory.date)}</div>
+          <div class="timeline-content">
+            <h3 style="margin-bottom: 0.5rem; color: var(--text-white);">
+              ${memory.title}
+              ${memory.isPrivate ? '<span class="badge" style="margin-left: 0.5rem;">🔒 Private</span>' : ''}
+            </h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.6;">
+              ${memory.description.substring(0, 200)}${memory.description.length > 200 ? '...' : ''}
+            </p>
+            <div style="margin-bottom: 1rem;">
+              <span class="emotion-tag emotion-${memory.emotion}">
+                ${UIManager.getEmotionIcon(memory.emotion)} ${memory.emotion}
+              </span>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="btn btn-small btn-secondary" onclick="goToMemory('${memory.id}')">View</button>
+              <button class="btn btn-small btn-secondary" onclick="goToEditMemory('${memory.id}')">Edit</button>
+              <button class="btn btn-small btn-danger" onclick="deleteMemoryConfirm('${memory.id}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        UIManager.hideLoader();
+        loadTimeline();
+      }, 500);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Insights - Recallithm AI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-requires-auth="true">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo">◆ Recallithm AI</div>
+    <ul class="navbar-menu">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="memory-timeline.html">Memories</a></li>
+      <li><a href="ai-insights.html" class="active">AI Insights</a></li>
+      <li><a href="predictions.html">Predictions</a></li>
+    </ul>
+    <div class="navbar-auth">
+      <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html">📊 Dashboard</a></li>
+      <li><a href="ai-insights.html" class="active">💡 AI Insights</a></li>
+      <li><a href="predictions.html">🔮 Predictions</a></li>
+      <li><a href="emotional-analysis.html">❤️ Emotional Analysis</a></li>
+      <li><a href="smart-recall.html">🔍 Smart Recall</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <h1 class="page-title">💡 AI Insights</h1>
+
+    <p style="color: var(--text-secondary); margin-bottom: 2rem; max-width: 800px;">
+      Your AI insights are generated automatically when you create memories. Each insight provides actionable recommendations based on your emotional state and activities.
+    </p>
+
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+      <button class="btn btn-primary" onclick="generateAllInsights()">
+        ✨ Generate Insights for All Memories
+      </button>
+      <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'">
+        ← Back to Dashboard
+      </button>
+    </div>
+
+    <div id="insights-container" class="grid grid-2">
+      <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">Loading insights...</p>
+    </div>
+  </main>
+
+  <!-- LOADER -->
+  <div id="loader-container" class="loader-container hidden">
+    <div class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-ring"></div>
+    </div>
+    <div class="loader-text">Loading Insights</div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/memory.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function loadInsights() {
+      const user = authManager.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const insights = aiEngine.getInsights(user.id);
+      const container = document.getElementById('insights-container');
+
+      if (insights.length === 0) {
+        container.innerHTML = `
+          <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 2rem;">
+            No insights yet. <a href="add-memory.html" style="color: var(--primary-glow); text-decoration: underline;">Create a memory to get insights</a>
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = insights.map(insight => `
+        <div class="card fade-in" style="border-top: 4px solid ${insight.color};">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+            <h3 class="card-title" style="color: ${insight.color};">${insight.category}</h3>
+            ${!insight.isRead ? '<span class="badge" style="background: var(--emotion-happy); border-color: var(--emotion-happy);">New</span>' : ''}
+          </div>
+          <p style="color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.6;">
+            ${insight.content}
+          </p>
+          <div style="margin-bottom: 1rem;">
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.5rem;"><strong>Recommended Actions:</strong></p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              ${insight.actionItems.map(item => `<span class="badge">${item}</span>`).join('')}
+            </div>
+          </div>
+          <p style="color: var(--primary-glow); font-size: 0.8rem;">
+            📅 ${UIManager.formatDateTime(insight.generatedAt)}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    function generateAllInsights() {
+      const user = authManager.getCurrentUser();
+      if (!user) return;
+
+      const memories = memoryManager.getUserMemories(user.id);
+      let generatedCount = 0;
+
+      memories.forEach(memory => {
+        if (!memory.aiInsightGenerated) {
+          const result = aiEngine.generateInsight(memory);
+          if (result.success) generatedCount++;
+        }
+      });
+
+      if (generatedCount > 0) {
+        UIManager.showNotification(`Generated ${generatedCount} insight(s)!`, 'success');
+        UIManager.playSound('success');
+        setTimeout(() => location.reload(), 1000);
+      } else {
+        UIManager.showNotification('All memories already have insights', 'info');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        UIManager.hideLoader();
+        loadInsights();
+      }, 500);
+    });
+  </script>
+</body>
+</html>
